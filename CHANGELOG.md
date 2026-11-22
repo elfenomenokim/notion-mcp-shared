@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The package is installed from git, so
 entries are dated and no version number is attached.
 
+## 2026-11-22
+
+### Fixed
+
+- The benchmark placeholder token is now `ntn_benchmark_no_api_call`; the pinned 2.6.1 bundle rejects a `Notion-Token` that lacks the `ntn_` or `secret_` prefix.
+- README Install names the `git clone` step and pipes a generated bearer into `./install.sh --secret`; AGENTS.md starts with `Set up for a user`.
+
 ## 2026-11-19
 
 ### Added

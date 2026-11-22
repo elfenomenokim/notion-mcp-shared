@@ -14,7 +14,7 @@ from pathlib import Path
 # The measurement must never forward an account token. The value is fixed here and
 # the environment is ignored, so an exported real NOTION_TOKEN cannot reach the
 # stdio server.
-BENCHMARK_NOTION_TOKEN = "benchmark-no-api-call"
+BENCHMARK_NOTION_TOKEN = "ntn_benchmark_no_api_call"
 
 
 def read_rss_kib(pid):

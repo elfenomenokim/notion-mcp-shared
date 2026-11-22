@@ -30,7 +30,8 @@ stdio 클라이언트 5개가 452.17MiB를 쓰고, 같은 5개 세션이 공유 
 Node.js, npm, Python 3, curl, tar와 Notion integration token이 필요합니다.
 
 ```sh
-./install.sh --secret
+git clone https://github.com/elfenomenokim/notion-mcp-shared && cd notion-mcp-shared
+openssl rand -hex 24 | ./install.sh --secret
 ./install.sh
 ```
 
@@ -38,7 +39,7 @@ Node.js, npm, Python 3, curl, tar와 Notion integration token이 필요합니다
 
 설치 스크립트는 기존 launcher나 service unit을 덮어쓰지 않습니다. 번들 빌드가 중간에 끊겼다면 `./install.sh`를 다시 실행하세요. 런타임 디렉터리를 다시 빌드하고, 빌드가 끝난 뒤에만 새 번들을 게시합니다.
 
-macOS에서는 LaunchAgent, Linux에서는 `systemd --user`로 실행합니다. Linux 설치는 Ubuntu에서 실행해 봤습니다. 기존 macOS LaunchAgent는 따로 유지되며 공개 설치 스크립트를 macOS에서 직접 실행하지는 않았습니다.
+macOS에서는 LaunchAgent, Linux에서는 `systemd --user`로 실행합니다. 설치 스크립트는 Ubuntu와, 빈 홈 디렉터리로 macOS(2026-11-22)에서 실행해 봤습니다. macOS 실행은 기존 서비스를 건드리지 않도록 `--name`과 `--port`를 따로 지정했습니다.
 
 ## 구조
 
@@ -118,7 +119,7 @@ python3 docs/bench/measure.py \
   --output docs/bench/linux-2026-11-17.json
 ```
 
-측정 명령은 `benchmark-no-api-call` 가짜 token을 쓰고 환경의 `NOTION_TOKEN`은 무시합니다. 실제 계정 token이 서버로 가지 않습니다. 도구 목록만 받고 Notion API를 호출하지 않습니다. 별도로 테스트 서비스에서 읽기 전용 `API-post-search` 요청 한 건이 성공했습니다. 이후 테스트 서비스와 임시 파일을 모두 지웠습니다.
+측정 명령은 `ntn_benchmark_no_api_call` 가짜 token을 쓰고 환경의 `NOTION_TOKEN`은 무시합니다. 실제 계정 token이 서버로 가지 않습니다. 도구 목록만 받고 Notion API를 호출하지 않습니다. 별도로 테스트 서비스에서 읽기 전용 `API-post-search` 요청 한 건이 성공했습니다. 이후 테스트 서비스와 임시 파일을 모두 지웠습니다.
 
 ## Upstream 수정안
 

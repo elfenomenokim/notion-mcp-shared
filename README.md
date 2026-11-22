@@ -30,7 +30,8 @@ Five stdio clients hold 452.17 MiB; one shared process holds 84.64 MiB with the 
 Requirements: Node.js, npm, Python 3, curl, tar, and a Notion integration token.
 
 ```sh
-./install.sh --secret
+git clone https://github.com/elfenomenokim/notion-mcp-shared && cd notion-mcp-shared
+openssl rand -hex 24 | ./install.sh --secret
 ./install.sh
 ```
 
@@ -38,7 +39,7 @@ The first command stores a local service bearer in a mode-600 file. The value is
 
 The installer refuses to replace an existing launcher or service unit. If a bundle build is interrupted, run `./install.sh` again: it rebuilds the runtime directory and publishes the new bundle only after a complete build.
 
-The installer supports macOS LaunchAgent and Linux `systemd --user` services. The Linux installer was exercised on an Ubuntu host. The existing macOS LaunchAgent remains on its prior installation; this public installer has not been exercised on macOS.
+The installer supports macOS LaunchAgent and Linux `systemd --user` services. The installer was exercised on an Ubuntu host and, from a clean home directory, on macOS (2026-11-22, `--name` and `--port` set so the existing service stayed untouched).
 
 ## Architecture
 
@@ -118,7 +119,7 @@ python3 docs/bench/measure.py \
   --output docs/bench/linux-2026-11-17.json
 ```
 
-The benchmark sends the fixed placeholder token `benchmark-no-api-call` and ignores `NOTION_TOKEN` in the environment, so a real account token cannot reach the server. It lists tools only and makes no Notion API calls. One separate read-only `API-post-search` call through the test service succeeded. The test service and its temporary files were then removed.
+The benchmark sends the fixed placeholder token `ntn_benchmark_no_api_call` and ignores `NOTION_TOKEN` in the environment, so a real account token cannot reach the server. It lists tools only and makes no Notion API calls. One separate read-only `API-post-search` call through the test service succeeded. The test service and its temporary files were then removed.
 
 ## Upstream fixes
 
