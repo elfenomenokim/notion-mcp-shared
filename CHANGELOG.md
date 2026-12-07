@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The package is installed from git, so
 entries are dated and no version number is attached.
 
+## 2026-12-07
+
+- Update GitHub Actions used by the Notion bridge checks.
+
 ## 2026-11-22
 
 ### Fixed
