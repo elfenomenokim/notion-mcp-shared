@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The package is installed from git, so
 entries are dated and no version number is attached.
 
+## 2026-12-21
+
+### Changed
+
+- The bundle pin moves to upstream 2.7.0 (commit `7189262a`, npm 2026-12-18). Built and run beside
+  the 2.6.1 bundle: the same 24 tools with identical schemas, 404 for a stale session, 400 for a
+  missing one. The stale-session patch applies unchanged.
+- From 2.7.0 upstream sends Notion the MCP client's name and version and a versioned User-Agent
+  with each API call. Notion uses the client headers for telemetry only, by upstream's code comment.
+
 ## 2026-12-07
 
 - Update GitHub Actions used by the Notion bridge checks.

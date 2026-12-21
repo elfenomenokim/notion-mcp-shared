@@ -3,8 +3,8 @@
 These are local patch and description drafts against `makenotion/notion-mcp-server`. They are not branches pushed to GitHub and no PR was opened.
 
 Patch 1 is resolved upstream: 2.6.0 fixed the schema retention at the spec identity cache
-(#335, commit `92a696751684`). The 2.6.1 bundle does not apply it and the file stays for the
-record. Patch 2 still applies to 2.6.1 (commit `cf16e5c20bfbfb98ecec1227f210ef0ae3abebe5`), where
+(#335, commit `92a696751684`). The 2.7.0 bundle does not apply it and the file stays for the
+record. Patch 2 still applies to 2.7.0 (commit `7189262af2a13cc7760a2359652f425da07f2c70`), where
 `scripts/start-server.ts` is unchanged from 2.5.2.
 
 ## 1. Refresh the vulnerable schema dereferencer (resolved upstream in 2.6.0)

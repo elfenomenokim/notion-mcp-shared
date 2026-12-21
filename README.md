@@ -52,7 +52,7 @@ The `Authorization: Bearer` value authenticates clients to the local service. Th
 
 ## Official server vs this
 
-The Notion tools come from [`makenotion/notion-mcp-server`](https://github.com/makenotion/notion-mcp-server), with its OpenAPI spec unchanged: 24 tools, the same set as upstream 2.5.2, 2.6.1 and as `main` on 2026-11-19. This project adds the process, service and secret handling around that server. It is a thin layer on the official server, not a second Notion client.
+The Notion tools come from [`makenotion/notion-mcp-server`](https://github.com/makenotion/notion-mcp-server), with its OpenAPI spec unchanged: 24 tools, the same set as upstream 2.6.1 and 2.7.0 (compared 2026-12-21). This project adds the process, service and secret handling around that server. It is a thin layer on the official server, not a second Notion client.
 
 | | Official server | This project |
 |---|---|---|
@@ -68,12 +68,12 @@ This project adds:
 - One user service unit with an absolute Node path, instead of a process that each session starts.
 - A bearer read literally from a file after a no-follow, owner, `0600` and single-hard-link check, then passed in the environment. The value never appears in `ps` or in an `--auth-token` argument. Inherited `NOTION_TOKEN` and `AUTH_TOKEN` are unset before start, so the service cannot answer for an unintended account.
 - A fail-closed start: exit 78 when the runtime, the secret or Node is missing.
-- One fix that upstream `main` still does not carry: a supplied session ID that no longer exists returns HTTP 404, which tells a Streamable HTTP client to initialize again; upstream answers 400 and the client retries the same request. The schema retention that this project used to patch in the lockfile is upstream's own fix since 2.6.0 (#335), so the 2.6.1 bundle carries no dependency patch.
+- One fix that upstream `main` still does not carry: a supplied session ID that no longer exists returns HTTP 404, which tells a Streamable HTTP client to initialize again; upstream answers 400 and the client retries the same request. The schema retention that this project used to patch in the lockfile is upstream's own fix since 2.6.0 (#335), so the 2.7.0 bundle carries no dependency patch.
 - Client examples and the measurement below.
 
 It does not add OAuth, semantic search, connected-app search, Markdown-native page editing or hosted operation. Notion's supported path for those is [Remote Notion MCP](https://developers.notion.com/docs/mcp), which this project cannot replace or self-host.
 
-Upstream status, checked 2026-11-19: the repository README says the self-hosted server is no longer actively maintained or supported, that issues and pull requests are not actively monitored, and that the repository may be sunset. npm still publishes releases: 2.6.0 on 2026-10-28 and 2.6.1 on 2026-10-29.
+Upstream status, checked 2026-12-21: the repository README says the self-hosted server is no longer actively maintained or supported, that issues and pull requests are not actively monitored, and that the repository may be sunset. npm still publishes releases: 2.6.2 on 2026-12-10 and 2.7.0 on 2026-12-18.
 
 Run the official server directly when one client with one integration needs the tools:
 
@@ -127,7 +127,7 @@ The benchmark sends the fixed placeholder token `ntn_benchmark_no_api_call` and 
 
 ## Limits
 
-The service binds to loopback and is intended for one local user account. The bundle pins upstream 2.6.1 (commit `cf16e5c2`) and applies the one documented compatibility fix; moving the pin means re-deriving that patch against that revision. Demo data and demo credentials are synthetic.
+The service binds to loopback and is intended for one local user account. The bundle pins upstream 2.7.0 (commit `7189262a`) and applies the one documented compatibility fix; moving the pin means re-deriving that patch against that revision. Demo data and demo credentials are synthetic.
 
 ## Contributing
 

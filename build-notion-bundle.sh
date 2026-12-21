@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build the upstream 2.6.1 bundle with the stale-session fix. Output is
+# Build the upstream 2.7.0 bundle with the stale-session fix. Output is
 # isolated; choosing and installing a runtime remains a separate operation.
 # From the project root, prepare the versioned default without replacing the npm bundle:
-# bash docs/products/dotfiles/mcp/build-notion-bundle.sh "$HOME/.local/share/feno-mcp/notion-2.6.1-session-404"
+# bash docs/products/dotfiles/mcp/build-notion-bundle.sh "$HOME/.local/share/feno-mcp/notion-2.7.0-session-404"
 # Upstream 2.6.0 fixed the schema retention at the spec identity cache (#335), so this
 # build no longer patches the lockfile's dereference-json-schema release.
 # macOS: bash docs/products/dotfiles/bootstrap/notion-http-setup.sh renders and
@@ -24,13 +24,13 @@ partial="$target.partial.$$"
 trap 'rm -rf -- "$partial"' EXIT HUP INT TERM
 mkdir "$partial"
 output="$(cd "$partial" && pwd -P)"
-revision=cf16e5c20bfbfb98ecec1227f210ef0ae3abebe5
+revision=7189262af2a13cc7760a2359652f425da07f2c70
 archive="$output/source.tgz"
 curl -fsSL "https://codeload.github.com/makenotion/notion-mcp-server/tar.gz/$revision" -o "$archive"
 python3 - "$archive" <<'PY'
 import hashlib, sys
 from pathlib import Path
-expected = 'bfc4ec6a56634e18a77cfe76c3db9dccb88560930b1964de0dab834718fdc424'
+expected = '8a77e520aed5fda8f6f8e00c2b49db1ef3318333fe9c0f22fc3d7933afba62d8'
 if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != expected:
     raise SystemExit('Notion source archive checksum mismatch')
 PY
