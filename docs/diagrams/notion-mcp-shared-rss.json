@@ -1,0 +1,50 @@
+{
+ "out": "notion-mcp-shared-rss{ko}{dark}",
+ "width": 560,
+ "accent": ["#047857", "#5FD3A8"],
+ "stack": [
+  {
+   "text": ["Memory at the peak", "가장 많이 쓴 메모리"],
+   "strong": true
+  },
+  {
+   "text": ["one process per client", "클라이언트마다 프로세스 하나"]
+  },
+  {
+   "bars": [
+    {
+     "label": ["1 client", "클라이언트 1개"],
+     "at": "stdio.1.rss_peak_mib"
+    },
+    {
+     "label": ["3 clients", "클라이언트 3개"],
+     "at": "stdio.3.rss_peak_mib"
+    },
+    {
+     "label": ["5 clients", "클라이언트 5개"],
+     "at": "stdio.5.rss_peak_mib"
+    }
+   ],
+   "source": "../bench/linux-2026-11-17.json",
+   "digits": 1,
+   "unit": "MiB",
+   "max": 452.17
+  },
+  {
+   "text": ["one shared process", "공유 프로세스 하나"]
+  },
+  {
+   "bars": [
+    {
+     "label": ["5 clients", "클라이언트 5개"],
+     "at": "shared_http.rss_peak_mib",
+     "look": "accent"
+    }
+   ],
+   "source": "../bench/linux-2026-11-17.json",
+   "digits": 1,
+   "unit": "MiB",
+   "max": 452.17
+  }
+ ]
+}

@@ -19,9 +19,9 @@ Five stdio clients hold 452.17 MiB; one shared process holds 84.64 MiB with the 
 
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.svg" alt="Several client sessions send requests through one local Notion MCP server">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.png" width="560" alt="Several AI clients talk to one local service, which runs as one process instead of one per client. Each request carries that client's own token, and Notion answers for that client's account.">
 </picture>
 </p>
 
@@ -42,11 +42,6 @@ The installer refuses to replace an existing launcher or service unit. If a bund
 The installer supports macOS LaunchAgent and Linux `systemd --user` services. The installer was exercised on an Ubuntu host and, from a clean home directory, on macOS (2026-11-22, `--name` and `--port` set so the existing service stayed untouched).
 
 ## Architecture
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.svg" alt="Client sessions send MCP requests to one loopback service, which forwards each Notion token to the Notion API">
-</picture>
 
 The `Authorization: Bearer` value authenticates clients to the local service. The `Notion-Token` header selects the Notion account for each request. The service does not keep an account token.
 
@@ -71,7 +66,7 @@ This project adds:
 - One fix that upstream `main` still does not carry: a supplied session ID that no longer exists returns HTTP 404, which tells a Streamable HTTP client to initialize again; upstream answers 400 and the client retries the same request. The schema retention that this project used to patch in the lockfile is upstream's own fix since 2.6.0 (#335), so the 2.7.0 bundle carries no dependency patch.
 - Client examples and the measurement below.
 
-It does not add OAuth, semantic search, connected-app search, Markdown-native page editing or hosted operation. Notion's supported path for those is [Remote Notion MCP](https://developers.notion.com/docs/mcp), which this project cannot replace or self-host.
+It does not add OAuth, semantic search, connected-app search or hosted operation. Notion's supported path for those is [Remote Notion MCP](https://developers.notion.com/docs/mcp), which this project cannot replace or self-host.
 
 Upstream status, checked 2026-12-21: the repository README says the self-hosted server is no longer actively maintained or supported, that issues and pull requests are not actively monitored, and that the repository may be sunset. npm still publishes releases: 2.6.2 on 2026-12-10 and 2.7.0 on 2026-12-18.
 
@@ -102,8 +97,8 @@ On a Linux host with Node.js v22.23.5, each stdio process completed MCP `initial
 The shared service used one Node process in every row. The measurements come from [`docs/bench/linux-2026-11-17.json`](docs/bench/linux-2026-11-17.json).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.svg" alt="Measured Linux peak RSS: stdio processes use 90.50, 271.04, and 452.17 MiB for one, three, and five processes; the shared process uses 84.64 MiB with five concurrent HTTP sessions">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.dark.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.png" width="560" alt="Peak memory on Linux: one process per client uses 90.5, 271.0 and 452.2 MiB for 1, 3 and 5 clients; one shared process uses 84.6 MiB for 5 clients">
 </picture>
 
 Reproduce the process and concurrency measurement after installation:

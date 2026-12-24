@@ -42,7 +42,7 @@ Goal: a local shared Notion MCP service on `http://127.0.0.1:58983/mcp` that the
 - `build-notion-bundle.sh` pins and builds the upstream Notion MCP server.
 - `clients/` contains client configuration examples.
 - `docs/bench/` contains measurement and read-only search tools.
-- `docs/diagrams/` contains Mermaid sources and rendered SVGs.
+- `docs/diagrams/` contains the pictures (PNG for the READMEs, SVG for older links) and their descriptions (JSON).
 - `upstream-prs/` contains local patch and PR-text drafts.
 - `README.md` section "Official server vs this" records the comparison with `makenotion/notion-mcp-server`. Re-check it, and the upstream status sentence, when the pinned revision changes.
 
@@ -63,7 +63,7 @@ Goal: a local shared Notion MCP service on `http://127.0.0.1:58983/mcp` that the
 ## Documentation and checks
 
 - Record measured values in `docs/bench/` before updating the README table or chart.
-- Render Mermaid sources with `mmdc -i SOURCE.mmd -o OUTPUT.svg -t default -b transparent`.
+- When a fact in a picture changes, open an issue: the maintainer draws the PNG and SVG files from the JSON description.
 - Record demo GIFs only with `vhs-safe demo/FILE.tape` and synthetic data.
 - Check shell syntax with `bash -n install.sh notion-mcp-shared-server.sh`.
 - Parse JSON examples with Python's `json` module.

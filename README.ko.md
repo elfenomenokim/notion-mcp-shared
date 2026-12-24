@@ -19,9 +19,9 @@ stdio 클라이언트 5개가 452.17MiB를 쓰고, 같은 5개 세션이 공유 
 
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.svg" alt="여러 클라이언트가 하나의 로컬 Notion MCP 서버로 요청을 보냅니다">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.png" width="560" alt="여러 AI 클라이언트가 로컬 서비스 하나에 연결합니다. 클라이언트마다 프로세스를 띄우지 않고 하나만 씁니다. 요청마다 그 클라이언트의 토큰을 전달하므로 Notion은 그 계정으로 응답합니다.">
 </picture>
 </p>
 
@@ -42,11 +42,6 @@ openssl rand -hex 24 | ./install.sh --secret
 macOS에서는 LaunchAgent, Linux에서는 `systemd --user`로 실행합니다. 설치 스크립트는 Ubuntu와, 빈 홈 디렉터리로 macOS(2026-11-22)에서 실행해 봤습니다. macOS 실행은 기존 서비스를 건드리지 않도록 `--name`과 `--port`를 따로 지정했습니다.
 
 ## 구조
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.ko.svg" alt="클라이언트 요청이 로컬 공유 서비스 하나를 거쳐 Notion API로 전달됩니다">
-</picture>
 
 `Authorization: Bearer`는 로컬 서비스에 접속할 때 사용합니다. `Notion-Token` 헤더는 요청별 Notion 계정을 고릅니다. 서비스 프로세스는 계정 token을 보관하지 않습니다.
 
@@ -71,7 +66,7 @@ Notion 도구는 [`makenotion/notion-mcp-server`](https://github.com/makenotion/
 - upstream `main`에 아직 없는 수정 하나. 없어진 세션 ID에는 HTTP 404를 돌려주므로 Streamable HTTP 클라이언트가 세션을 새로 만듭니다. upstream은 400을 주고 클라이언트는 같은 요청을 다시 시도합니다. 이 프로젝트가 lockfile에서 고치던 스키마 보존은 2.6.0부터 upstream 자체 수정(#335)이라, 2.7.0 번들은 의존성 패치를 넣지 않습니다.
 - 클라이언트 예제와 아래 측정값.
 
-더하지 않는 것: OAuth, 의미 검색, 연결 앱 검색, Markdown 기반 페이지 편집, 호스팅 운영. Notion이 지원하는 경로는 [Remote Notion MCP](https://developers.notion.com/docs/mcp)이며, 이 프로젝트는 그 서비스를 대신하거나 직접 운영할 수 없습니다.
+더하지 않는 것: OAuth, 의미 검색, 연결 앱 검색, 호스팅 운영. Notion이 지원하는 경로는 [Remote Notion MCP](https://developers.notion.com/docs/mcp)이며, 이 프로젝트는 그 서비스를 대신하거나 직접 운영할 수 없습니다.
 
 2026-12-21에 확인한 upstream 상태: 저장소 README는 이 self-hosted 서버를 더 이상 적극적으로 유지하거나 지원하지 않는다고 밝힙니다. 이슈와 풀 리퀘스트도 적극적으로 보지 않으며 저장소를 종료할 수 있다고 적습니다. npm 배포는 아직 나옵니다. 2.6.2는 2026-12-10, 2.7.0은 2026-12-18에 나왔습니다.
 
@@ -102,8 +97,8 @@ Ubuntu Linux에서 Node.js v22.23.5로 측정했습니다. 각 stdio 프로세�
 공유 서비스는 매 행에서 Node 프로세스 하나를 사용했습니다. 측정 자료는 [`docs/bench/linux-2026-11-17.json`](docs/bench/linux-2026-11-17.json)에 있습니다.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.ko.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.ko.svg" alt="Linux에서 측정한 피크 RSS 비교: stdio 1, 3, 5개는 90.50, 271.04, 452.17 MiB이며 HTTP 5개 세션을 처리한 공유 서버는 84.64 MiB입니다">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.ko.dark.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.ko.png" width="560" alt="Linux에서 가장 많이 쓴 메모리: 클라이언트마다 프로세스를 띄우면 1, 3, 5개일 때 90.5, 271.0, 452.2 MiB, 공유 프로세스 하나로는 5개일 때 84.6 MiB">
 </picture>
 
 설치 후 측정할 때 실행한 명령입니다.

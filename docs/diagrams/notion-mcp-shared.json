@@ -1,0 +1,57 @@
+{
+ "out": "notion-mcp-shared{ko}{dark}",
+ "width": 560,
+ "accent": ["#047857", "#5FD3A8"],
+ "stack": [
+  {
+   "cols": [
+    [
+     {
+      "box": "Claude Code"
+     }
+    ],
+    [
+     {
+      "box": "Codex"
+     }
+    ],
+    [
+     {
+      "box": "Kimi Code"
+     }
+    ]
+   ]
+  },
+  {
+   "cols": [
+    [
+     {
+      "arrow": ""
+     }
+    ],
+    [
+     {
+      "arrow": ""
+     }
+    ],
+    [
+     {
+      "arrow": ""
+     }
+    ]
+   ]
+  },
+  {
+   "box": ["One local service", "로컬 서비스 하나"],
+   "note": ["one process instead of one per client", "클라이언트마다 하나씩이 아니라 프로세스 하나"],
+   "look": "accent"
+  },
+  {
+   "arrow": ["each client's own token", "클라이언트마다 자기 토큰"]
+  },
+  {
+   "box": ["Notion", "Notion"],
+   "note": ["answers for that client's account", "그 클라이언트의 계정으로 응답"]
+  }
+ ]
+}
