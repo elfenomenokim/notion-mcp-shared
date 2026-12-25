@@ -4,8 +4,8 @@
       "serverUrl": "http://127.0.0.1:58983/mcp",
       "disabled": false,
       "headers": {
-        "Authorization": "Bearer ${NOTION_MCP_AUTH_TOKEN}",
-        "Notion-Token": "${NOTION_TOKEN}"
+        "Authorization": "Bearer PASTE_THE_SERVICE_BEARER",
+        "Notion-Token": "PASTE_YOUR_NOTION_TOKEN"
       }
     }
   }

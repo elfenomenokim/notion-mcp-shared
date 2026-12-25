@@ -1,133 +1,96 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/logo.svg" width="96" height="96" alt="notion-mcp-shared: one service serving several clients">
+<img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/logo.svg" width="96" height="96" alt="notion-mcp-shared logo">
 
 # notion-mcp-shared
-[한국어](README.ko.md)
 
-A local HTTP service lets multiple AI clients share one Notion MCP server process.
+**Run one Notion MCP server for all your AI coding sessions.**
 
-Node.js · Python 3
+[한국어](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/README.ko.md) · [Install](#install) · [First use](#first-use) · [Reference](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/docs/reference.md)
 
+[![tests](https://github.com/elfenomenokim/notion-mcp-shared/actions/workflows/tests.yml/badge.svg)](https://github.com/elfenomenokim/notion-mcp-shared/actions/workflows/tests.yml)
 [![license](https://img.shields.io/github/license/elfenomenokim/notion-mcp-shared)](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/LICENSE)
-
-Five stdio clients hold 452.17 MiB; one shared process holds 84.64 MiB with the same five sessions, from the saved Linux measurement.
-
-[Install](#install) · [Architecture](#architecture) · [Official server vs this](#official-server-vs-this) · [Client configuration](#client-configuration)
 
 </div>
 
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.png">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.png" width="560" alt="Several AI clients talk to one local service, which runs as one process instead of one per client. Each request carries that client's own token, and Notion answers for that client's account.">
-</picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.dark.png">
+    <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared.png" width="560" alt="Claude Code, Codex and Kimi Code connect to one local service instead of starting one process each. Each client sends its own token, and Notion answers for that account.">
+  </picture>
 </p>
+
+With the usual stdio setup, every Claude Code or Codex session starts its own copy of the Notion MCP server. This installs the official [notion-mcp-server](https://github.com/makenotion/notion-mcp-server) once, as a background service on your machine that all of them connect to.
+
+Use it to:
+
+- keep one Notion MCP process, however many sessions are open
+- use different Notion accounts from different clients, because each client sends its own token
+- have the server start at login, on macOS or Linux
+
+## Why use it
+
+- **Less memory.** On Linux, five separate copies peaked at 452 MiB. One shared service with five sessions peaked at 85 MiB ([measured 2026-11-17](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/docs/reference.md#measurements)).
+- **Same 24 tools.** The tools are the official server's, unchanged.
+- **No Notion token in the service.** It keeps only a local password, in a file that only you can read.
+- **It refuses instead of overwriting.** A busy port (pick another with `--port`), an existing service or a password file that others can read stops it with a message.
+
+If you can sign in to Notion in a browser, its hosted [Remote Notion MCP](https://developers.notion.com/docs/mcp) needs no local server at all, and it is the one Notion actively supports. This project is for when you want a local server with an API token. See [which to choose](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/docs/reference.md#other-ways-to-do-this).
 
 ## Install
 
-Requirements: Node.js, npm, Python 3, curl, tar, and a Notion integration token.
+You need macOS or Linux with Node.js 20 or newer, npm, Python 3, git, curl, tar, openssl and an MCP client. Windows is not supported.
+
+Know this first: Notion says it no longer actively maintains the server this runs and may retire its repository ([upstream notice](https://github.com/makenotion/notion-mcp-server#readme), checked 2026-12-26).
 
 ```sh
-git clone https://github.com/elfenomenokim/notion-mcp-shared && cd notion-mcp-shared
+git clone https://github.com/elfenomenokim/notion-mcp-shared
+cd notion-mcp-shared
 openssl rand -hex 24 | ./install.sh --secret
 ./install.sh
 ```
 
-The first command stores a local service bearer in a mode-600 file. The value is stored literally, so a token may contain `#`. Configure each client with its own `NOTION_TOKEN`; the service passes that token per request. The service listens on `http://127.0.0.1:58983/mcp` by default.
+The second-to-last line makes the local password. The last one downloads the official server, builds it and starts the service. It ends with `Installed notion-mcp-shared at http://127.0.0.1:58983/mcp.`
 
-The installer refuses to replace an existing launcher or service unit. If a bundle build is interrupted, run `./install.sh` again: it rebuilds the runtime directory and publishes the new bundle only after a complete build.
+## First use
 
-The installer supports macOS LaunchAgent and Linux `systemd --user` services. The installer was exercised on an Ubuntu host and, from a clean home directory, on macOS (2026-11-22, `--name` and `--port` set so the existing service stayed untouched).
+1. In [Notion's developer portal](https://app.notion.com/developers/connections), create a connection with an API token (workspace owners only). Copy the token from **Configuration**; it starts with `ntn_`. Under **Content access**, pick the pages the assistant may use. It can edit and add to them too, unless you turn off **Update content** and **Insert content** under **Configuration**.
 
-## Architecture
-
-The `Authorization: Bearer` value authenticates clients to the local service. The `Notion-Token` header selects the Notion account for each request. The service does not keep an account token.
-
-## Official server vs this
-
-The Notion tools come from [`makenotion/notion-mcp-server`](https://github.com/makenotion/notion-mcp-server), with its OpenAPI spec unchanged: 24 tools, the same set as upstream 2.6.1 and 2.7.0 (compared 2026-12-21). This project adds the process, service and secret handling around that server. It is a thin layer on the official server, not a second Notion client.
-
-| | Official server | This project |
-|---|---|---|
-| Notion tools | 24 from its OpenAPI spec | the same 24, unchanged |
-| Transport | stdio, Streamable HTTP | Streamable HTTP |
-| Client auth | `--auth-token` or `AUTH_TOKEN` | bearer from a `0600` file, passed in the environment |
-| Account per request | `--enable-token-passthrough`, `Notion-Token` header | the same |
-| Process lifetime | you start and stop it | launchd or systemd user service |
-| Upstream fixes | — | one patch in the pinned bundle |
-
-This project adds:
-
-- One user service unit with an absolute Node path, instead of a process that each session starts.
-- A bearer read literally from a file after a no-follow, owner, `0600` and single-hard-link check, then passed in the environment. The value never appears in `ps` or in an `--auth-token` argument. Inherited `NOTION_TOKEN` and `AUTH_TOKEN` are unset before start, so the service cannot answer for an unintended account.
-- A fail-closed start: exit 78 when the runtime, the secret or Node is missing.
-- One fix that upstream `main` still does not carry: a supplied session ID that no longer exists returns HTTP 404, which tells a Streamable HTTP client to initialize again; upstream answers 400 and the client retries the same request. The schema retention that this project used to patch in the lockfile is upstream's own fix since 2.6.0 (#335), so the 2.7.0 bundle carries no dependency patch.
-- Client examples and the measurement below.
-
-It does not add OAuth, semantic search, connected-app search or hosted operation. Notion's supported path for those is [Remote Notion MCP](https://developers.notion.com/docs/mcp), which this project cannot replace or self-host.
-
-Upstream status, checked 2026-12-21: the repository README says the self-hosted server is no longer actively maintained or supported, that issues and pull requests are not actively monitored, and that the repository may be sunset. npm still publishes releases: 2.6.2 on 2026-12-10 and 2.7.0 on 2026-12-18.
-
-Run the official server directly when one client with one integration needs the tools:
+2. In a terminal, set both values. Start your client from this terminal; one that is already open does not see them.
 
 ```sh
-npx @notionhq/notion-mcp-server --transport http --auth-token "$(cat ~/.secrets/notion.env)"
+export NOTION_TOKEN=ntn_paste_yours_here
+export NOTION_MCP_AUTH_TOKEN="$(sed 's/^NOTION_MCP_AUTH_TOKEN=//' ~/.secrets/notion-mcp-shared.env)"
 ```
 
-Use this project when several sessions share one account set and each client sends its own Notion token.
+A new terminal needs them again. To keep them, add the two lines to your shell profile, which stores the token there in plain text.
 
-This project is superseded when upstream returns 404 for a stale supplied session and ships a user service unit with the same secret handling. The schema retention is already fixed upstream since 2.6.0, at the spec identity cache (#335). Check a newer revision in the two session status lines of `scripts/start-server.ts`.
-
-## Client configuration
-
-Copy the matching example from `clients/`: Claude Code, Codex, Pi, Antigravity, or Kimi Code. The bearer token and `NOTION_TOKEN` must be available in the client process environment.
-
-## Measurements
-
-On a Linux host with Node.js v22.23.5, each stdio process completed MCP `initialize` and `tools/list`. The shared server completed the same calls for five concurrent HTTP sessions. Each response listed 24 tools. RSS is the peak process total sampled during and for one second after each run.
-
-| stdio MCP processes | Total stdio RSS | Shared server RSS with 5 HTTP sessions |
-|---:|---:|---:|
-| 1 | 90.50 MiB | 84.64 MiB |
-| 3 | 271.04 MiB | 84.64 MiB |
-| 5 | 452.17 MiB | 84.64 MiB |
-
-The shared service used one Node process in every row. The measurements come from [`docs/bench/linux-2026-11-17.json`](docs/bench/linux-2026-11-17.json).
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.dark.png">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/notion-mcp-shared/main/docs/diagrams/notion-mcp-shared-rss.png" width="560" alt="Peak memory on Linux: one process per client uses 90.5, 271.0 and 452.2 MiB for 1, 3 and 5 clients; one shared process uses 84.6 MiB for 5 clients">
-</picture>
-
-Reproduce the process and concurrency measurement after installation:
+3. Add the server to Claude Code. Keep the single quotes, so the file stores the names and not the values. If you already have a server called `notion`, this replaces its job: remove it first with `claude mcp remove notion`.
 
 ```sh
-server_pid=$(systemctl --user show notion-mcp-shared.service -p MainPID --value)
-python3 docs/bench/measure.py \
-  --node "$(command -v node)" \
-  --runtime "$HOME/.local/share/notion-mcp-shared/runtime/bin/cli.mjs" \
-  --endpoint http://127.0.0.1:58983/mcp \
-  --server-secret "$HOME/.secrets/notion-mcp-shared.env" \
-  --server-pid "$server_pid" --counts 1 3 5 \
-  --output docs/bench/linux-2026-11-17.json
+claude mcp add --transport http --scope user notion http://127.0.0.1:58983/mcp \
+  --header 'Authorization: Bearer ${NOTION_MCP_AUTH_TOKEN}' \
+  --header 'Notion-Token: ${NOTION_TOKEN}'
+claude mcp list
 ```
 
-The benchmark sends the fixed placeholder token `ntn_benchmark_no_api_call` and ignores `NOTION_TOKEN` in the environment, so a real account token cannot reach the server. It lists tools only and makes no Notion API calls. One separate read-only `API-post-search` call through the test service succeeded. The test service and its temporary files were then removed.
+You should see `notion: http://127.0.0.1:58983/mcp (HTTP) - ✔ Connected`.
 
-## Upstream fixes
+4. Run `claude` in the same terminal and ask it to "search Notion". `Connected` shows only that the local service answers. A search shows that your Notion token and page access work.
 
-`upstream-prs/` contains the local patch file, reproduction steps, proposed branch name, and PR text for `makenotion/notion-mcp-server`. The dereferencer patch is resolved upstream since 2.6.0 (#335) and stays for the record; only the stale-session patch is applied. No PR is open.
+For Codex, Pi, Kimi Code or Antigravity, see [client setup](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/docs/reference.md#client-setup). Kimi Code and Antigravity need the values written into their config file.
 
-## Limits
+## Before you use it
 
-The service binds to loopback and is intended for one local user account. The bundle pins upstream 2.7.0 (commit `7189262a`) and applies the one documented compatibility fix; moving the pin means re-deriving that patch against that revision. Demo data and demo credentials are synthetic.
+- This project pins version 2.7.0 of the Notion server.
+- The service is for one person on one machine. It listens on `127.0.0.1` only, without TLS.
+- Running `./install.sh` again refuses to replace your service. To update or remove it, follow [these steps](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/docs/reference.md#update-or-remove).
+- Desktop apps started from an icon may not see values you set in a terminal.
 
-## Contributing
+[Changelog](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/CHANGELOG.md) · [Contributing](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/CONTRIBUTING.md) · [Security](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/SECURITY.md) · [Report a problem](https://github.com/elfenomenokim/notion-mcp-shared/issues/new/choose)
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the bundle build and the review process.
+---
 
-## License
+If it gave your machine some memory back, a [star](https://github.com/elfenomenokim/notion-mcp-shared) helps other people find it.
 
-MIT. This project is an unofficial community tool and is not affiliated with Notion.
+[MIT License](https://github.com/elfenomenokim/notion-mcp-shared/blob/main/LICENSE). An unofficial community project, not affiliated with Notion.

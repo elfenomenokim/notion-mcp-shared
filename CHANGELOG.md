@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The package is installed from git, so
 entries are dated and no version number is attached.
 
+## 2026-12-26
+
+### Fixed
+
+- `install.sh` now stops with `Port N is not free` before it writes anything. It used to print
+  `Installed` while the service failed to listen and restarted forever.
+- When the service manager refuses to start the service, the installer removes the launcher and
+  service file it wrote, so the next run no longer refuses them.
+- The Kimi Code and Antigravity examples no longer use `${...}` in headers. Kimi Code 2.11.0 sends
+  that text as written, so the Notion token never arrived. Write your values where the examples
+  say `PASTE_...`.
+
+### Changed
+
+- The setup steps follow Notion's current developer portal and say that the assistant can edit the
+  pages you give it unless you turn that off.
+- The READMEs are shorter. Client setup, installer options, update and removal, troubleshooting,
+  comparison, limits and measurements moved to `docs/reference.md` and `docs/ko/reference.md`.
+
 ## 2026-12-21
 
 ### Changed

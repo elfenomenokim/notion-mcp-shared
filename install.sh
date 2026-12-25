@@ -67,6 +67,27 @@ NODE_BIN="$(python3 -c 'import os,shutil; print(os.path.realpath(shutil.which("n
 [ -x "$NODE_BIN" ] || { echo 'Could not resolve Node.js executable' >&2; exit 2; }
 [ ! -e "$LAUNCHER" ] || { echo "Refusing to replace existing launcher: $LAUNCHER" >&2; exit 2; }
 [ ! -e "$UNIT" ] || { echo "Refusing to replace existing service: $UNIT" >&2; exit 2; }
+# A busy port would leave a service that restarts forever behind an "Installed" line.
+python3 - "$PORT" <<'PY' || { echo "Port $PORT is not free. Pick another one with --port N." >&2; exit 2; }
+import socket, sys
+sock = socket.socket()
+sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+try:
+    sock.bind(('127.0.0.1', int(sys.argv[1])))
+except OSError:
+    raise SystemExit(1)
+PY
+
+# A failed service start must not leave files that make the next run refuse.
+CREATED=()
+remove_on_failure() {
+  local status=$?
+  [ "$status" -ne 0 ] && [ "${#CREATED[@]}" -gt 0 ] || return 0
+  [ "$(uname -s)" != Linux ] || systemctl --user disable "$NAME.service" >/dev/null 2>&1 || true
+  rm -f -- "${CREATED[@]}"
+  echo "Install did not finish; removed the files it wrote. Fix the error above and run it again." >&2
+}
+trap remove_on_failure EXIT
 
 mkdir -p "$DATA_DIR" "$(dirname "$LAUNCHER")"
 # A bundle is usable only when the build produced every file the service loads.
@@ -87,6 +108,7 @@ if ! bundle_complete; then
 fi
 bundle_complete || { echo "Runtime bundle is incomplete: $BUNDLE" >&2; exit 2; }
 install -m 700 "$ROOT/notion-mcp-shared-server.sh" "$LAUNCHER"
+CREATED+=("$LAUNCHER")
 
 case "$(uname -s)" in
   Darwin)
@@ -119,6 +141,7 @@ for key, value in values.items():
     text = text.replace(key, escape(value))
 Path(target).write_text(text, encoding='utf-8')
 PY
+    CREATED+=("$PLIST")
     plutil -lint "$PLIST" >/dev/null
     launchctl bootstrap "gui/$(id -u)" "$PLIST"
     ;;
@@ -138,6 +161,7 @@ for key, value in values.items():
     text = text.replace(key, value)
 Path(target).write_text(text, encoding='utf-8')
 PY
+    CREATED+=("$UNIT")
     chmod 600 "$UNIT"
     systemctl --user daemon-reload
     systemctl --user enable --now "$NAME.service"

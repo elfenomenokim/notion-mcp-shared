@@ -1,6 +1,6 @@
 {
   "name": "notion-mcp-shared",
-  "sentence": "A local HTTP service lets multiple AI clients share one Notion MCP server process.",
+  "sentence": "One Notion MCP server for all your AI coding sessions.",
   "tag": "NODE.JS · MCP",
   "terminal": [
     "5 concurrent HTTP sessions",
@@ -10,7 +10,7 @@
   ],
   "metric": {
     "kind": "markdown_table",
-    "source": "README.md",
+    "source": "docs/reference.md",
     "title": "Peak process RSS",
     "basis": "Linux · 24 tools · 5 HTTP sessions",
     "unit": "MiB",

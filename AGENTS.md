@@ -16,8 +16,9 @@ Goal: a local shared Notion MCP service on `http://127.0.0.1:58983/mcp` that the
    `openssl rand -hex 24 | ./install.sh --secret` prints `Created private secret file: ~/.secrets/notion-mcp-shared.env`.
 4. Install the service: `./install.sh` (first run downloads and builds the pinned upstream, a few minutes) ends with
    `Installed notion-mcp-shared at http://127.0.0.1:58983/mcp.`. Use `--name NAME --port N` to run a second copy.
-5. Only the person can do this. Say exactly: "Notion에서 https://www.notion.so/profile/integrations 를 열어 internal integration을 만들고 token(`ntn_`으로 시작)을 알려주세요. 그다음 AI가 읽어야 할 페이지마다 '연결(Connections)'에서 그 integration을 추가해 주세요."
+5. Only the person can do this. Say exactly: "https://app.notion.com/developers/connections 에서 API token 방식의 internal connection을 만들고, Configuration 탭의 token(`ntn_`으로 시작)을 알려주세요. 그다음 Content access 탭에서 AI가 쓸 페이지를 골라 주세요. 읽기만 허용하려면 Update content와 Insert content를 끄세요."
    Put the token in the client's environment as `NOTION_TOKEN`, never in a service file or a command line. Copy the matching file from `clients/` into the client's MCP config; the client also needs `NOTION_MCP_AUTH_TOKEN` set to the value after `=` in `~/.secrets/notion-mcp-shared.env`.
+   Kimi Code and Antigravity send header text as written: their examples hold `PASTE_...` words that the person replaces with the real values.
 6. Prove it without a Notion call (a placeholder token has the right prefix, so nothing reaches Notion):
    ```sh
    S=$(sed 's/^NOTION_MCP_AUTH_TOKEN=//' ~/.secrets/notion-mcp-shared.env)
@@ -30,10 +31,11 @@ Goal: a local shared Notion MCP service on `http://127.0.0.1:58983/mcp` that the
 7. If it fails, in this order:
    - `curl: (7) ... refused`: the service is not running. macOS: `launchctl print gui/$(id -u)/com.notion.mcp-shared`; Linux: `systemctl --user status notion-mcp-shared`; logs are in `~/Library/Logs/notion-mcp-shared/` or `journalctl --user -u notion-mcp-shared`.
    - HTTP 401 `missing Notion token` or `not a valid Notion integration token`: the `Notion-Token` header is absent or does not start with `ntn_` or `secret_`.
-   - HTTP 401 without a message about Notion: the bearer differs from the one in the secret file.
+   - HTTP 403 `Invalid bearer token`: the bearer differs from the one in the secret file.
+   - Installer says `Port N is not free`: another program listens there; pick `--port`.
    - Installer says `Refusing to replace existing ...`: a service or launcher of that name exists; pick `--name`, do not delete it.
    - `API-get-self` returns 401 from Notion: the integration token is wrong or revoked; ask the person for a new one.
-   - A page cannot be found: the person has not connected the integration to that page (step 5).
+   - A page cannot be found: the person has not added it under the connection's Content access (step 5).
 
 ## Layout
 
@@ -42,9 +44,10 @@ Goal: a local shared Notion MCP service on `http://127.0.0.1:58983/mcp` that the
 - `build-notion-bundle.sh` pins and builds the upstream Notion MCP server.
 - `clients/` contains client configuration examples.
 - `docs/bench/` contains measurement and read-only search tools.
+- `tests/test_install.py` runs the installer against a throwaway home: `python3 -m unittest discover -s tests`.
 - `docs/diagrams/` contains the pictures (PNG for the READMEs, SVG for older links) and their descriptions (JSON).
 - `upstream-prs/` contains local patch and PR-text drafts.
-- `README.md` section "Official server vs this" records the comparison with `makenotion/notion-mcp-server`. Re-check it, and the upstream status sentence, when the pinned revision changes.
+- `docs/reference.md` section "Other ways to do this" records the comparison with `makenotion/notion-mcp-server`. Re-check it, and the upstream status sentence, when the pinned revision changes.
 
 ## Build and install
 
@@ -62,7 +65,7 @@ Goal: a local shared Notion MCP service on `http://127.0.0.1:58983/mcp` that the
 
 ## Documentation and checks
 
-- Record measured values in `docs/bench/` before updating the README table or chart.
+- Record measured values in `docs/bench/` before updating the table in `docs/reference.md` or the chart.
 - When a fact in a picture changes, open an issue: the maintainer draws the PNG and SVG files from the JSON description.
 - Record demo GIFs only with `vhs-safe demo/FILE.tape` and synthetic data.
 - Check shell syntax with `bash -n install.sh notion-mcp-shared-server.sh`.
